@@ -112,10 +112,10 @@ header {
   .board { --gap: 14px; }
   .board[data-pairs="6"] { --cols: 4; }
   .board[data-pairs="10"] { --cols: 5; }
-  .board[data-pairs="13"] { --cols: 7; }
+  .board[data-pairs="11"] { --cols: 6; }
 }
 @media (max-width: 699px) {
-  .board[data-pairs="13"] { --cols: 5; --gap: 8px; }
+  .board[data-pairs="11"] { --cols: 5; --gap: 8px; }
 }
 
 /* ---------- Mensaje de victoria ---------- */
@@ -154,7 +154,7 @@ footer { margin-top: 28px; text-align: center; color: var(--ink-soft); font-size
       <div class="seg" role="group" aria-label="Dificultad">
         <button type="button" data-pairs="6" aria-pressed="false">Fácil</button>
         <button type="button" data-pairs="10" aria-pressed="false">Medio</button>
-        <button type="button" data-pairs="13" aria-pressed="true">Difícil</button>
+        <button type="button" data-pairs="11" aria-pressed="true">Difícil</button>
       </div>
       <button class="restart" id="restart" type="button">Reiniciar</button>
     </div>
@@ -184,7 +184,7 @@ footer { margin-top: 28px; text-align: center; color: var(--ink-soft); font-size
    ===================================================== */
 const IMG_DIR = "";
 const EXTS = ["png", "jpg", "jpeg", "webp", "svg"];
-const TOTAL = 13;
+// IDs únicos: se excluyen imagen8 (duplicada de imagen2) e imagen12 (duplicada de imagen5).\nconst IMAGE_IDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 13];\nconst TOTAL = IMAGE_IDS.length;
 
 const $ = (id) => document.getElementById(id);
 const board = $("board");
@@ -210,7 +210,7 @@ async function findImage(name) {
 }
 async function loadAll() {
   const names = ["imagen00", "imagen0"];
-  for (let i = 1; i <= TOTAL; i++) names.push("imagen" + i);
+  for (const id of IMAGE_IDS) names.push("imagen" + id);
   const found = await Promise.all(names.map(findImage));
   names.forEach((n, i) => (urls[n] = found[i]));
   if (urls.imagen00) {
@@ -245,7 +245,7 @@ function newGame() {
   board.innerHTML = "";
 
   // Se eligen imágenes distintas al azar: cada una aparece una sola vez como pareja (2 cartas).
-  const ids = shuffle(Array.from({ length: TOTAL }, (_, i) => i + 1)).slice(0, pairs);
+  const ids = shuffle([...IMAGE_IDS]).slice(0, pairs);
   board.dataset.pairs = pairs;
   const deck = shuffle(ids.flatMap((id) => [id, id]));
 
